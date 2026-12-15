@@ -1,42 +1,34 @@
-const express = require('express');
-const UserRouter = require('./routers/UserRouter');
+const express = require("express");
+const cors = require("cors");
+require("./connection");
 
-const cors=require('cors')
-require('./connection');
+const UserRouter = require("./routers/UserRouter");
+const QrRouter = require("./routers/QrRouter");
+const RedirectRouter = require("./routers/RedirectRouter");
+const AnalyticsRouter = require("./routers/AnalyticsRouter");
 
 const app = express();
+const port = process.env.PORT || 5000;
 
-const port = 5000;
+app.set("trust proxy", true);
 
-//middleware
-app.use(cors({
-    origin:['http://localhost:3000']
-})
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
+    credentials: true,
+  })
 );
 app.use(express.json());
-app.use('/user', UserRouter);
 
-//endpoint or route
-app.get('/', (req, res) => {
-    res.send('response from express');
+app.get("/", (req, res) => {
+  res.json({ status: "ok", service: "PulseQR Dynamic QR & Analytics API" });
 });
 
-app.get('/add', (req, res) => {
-    res.send('response from add');
-});
-
-app.get('/getall', (req, res) =>{
-    res.send('response from getall');
-});
-
-app.get('/update', (req, res) =>{
-    res.send('response from update');
-});
-
-app.get('/delete', (req, res) =>{
-    res.send('response from delete');
-});
+app.use("/user", UserRouter);
+app.use("/qr", QrRouter);
+app.use("/r", RedirectRouter);
+app.use("/analytics", AnalyticsRouter);
 
 app.listen(port, () => {
-    console.log('server started');
+  console.log(`Server started on http://localhost:${port}`);
 });
